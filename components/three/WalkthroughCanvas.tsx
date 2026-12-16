@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, type ReactNode } from "react";
+import React, { Component, useRef, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
   ApartmentScene,
@@ -71,34 +71,44 @@ export default function WalkthroughCanvas({
   isNightMode,
   onSwitchToFloorPlan,
 }: WalkthroughCanvasProps) {
+  const hotspotPortalRef = useRef<HTMLDivElement>(null);
+
   return (
     <CanvasErrorBoundary onFallback={onSwitchToFloorPlan}>
-      <Canvas
-        shadows
-        dpr={[1, 1.75]}
-        camera={{
-          position: [
-            unit.cameraPresets.dollhouse.position.x,
-            unit.cameraPresets.dollhouse.position.y,
-            unit.cameraPresets.dollhouse.position.z,
-          ],
-          fov: 45,
-          near: 0.1,
-          far: 100,
-        }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
-        className="h-full w-full touch-none"
-      >
-        <ApartmentScene
-          unit={unit}
-          hotspots={hotspots}
-          selectedHotspotId={selectedHotspotId}
-          onSelectHotspot={onSelectHotspot}
-          cameraGoal={cameraGoal}
-          zoomStepRequest={zoomStepRequest}
-          isNightMode={isNightMode}
+      <div className="relative h-full w-full">
+        <Canvas
+          shadows
+          dpr={[1, 1.75]}
+          camera={{
+            position: [
+              unit.cameraPresets.dollhouse.position.x,
+              unit.cameraPresets.dollhouse.position.y,
+              unit.cameraPresets.dollhouse.position.z,
+            ],
+            fov: 45,
+            near: 0.1,
+            far: 100,
+          }}
+          gl={{ antialias: true, powerPreference: "high-performance" }}
+          className="h-full w-full touch-none"
+        >
+          <ApartmentScene
+            unit={unit}
+            hotspots={hotspots}
+            selectedHotspotId={selectedHotspotId}
+            onSelectHotspot={onSelectHotspot}
+            cameraGoal={cameraGoal}
+            zoomStepRequest={zoomStepRequest}
+            isNightMode={isNightMode}
+            hotspotPortalRef={hotspotPortalRef}
+          />
+        </Canvas>
+        {/* Stable DOM portal target for Drei <Html> hotspots so target identity never churns */}
+        <div
+          ref={hotspotPortalRef}
+          className="pointer-events-none absolute inset-0 z-[5] overflow-hidden"
         />
-      </Canvas>
+      </div>
     </CanvasErrorBoundary>
   );
 }

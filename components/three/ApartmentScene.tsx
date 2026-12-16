@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -21,6 +21,7 @@ interface ApartmentSceneProps {
   cameraGoal: CameraGoal;
   zoomStepRequest: { delta: number; nonce: number } | null;
   isNightMode: boolean;
+  hotspotPortalRef: React.RefObject<HTMLDivElement | null>;
 }
 
 const FLOOR_COLORS: Record<RoomRect["sceneBounds"]["floorType"], string> = {
@@ -587,6 +588,77 @@ function ArchitecturalWalls({ unit }: { unit: UnitSpec }) {
   );
 }
 
+function HotspotLayer({
+  hotspots,
+  selectedHotspotId,
+  onSelectHotspot,
+  portalRef,
+}: {
+  hotspots: HotspotSpec[];
+  selectedHotspotId: string | null;
+  onSelectHotspot: (hotspot: HotspotSpec) => void;
+  portalRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const [mounted, setMounted] = useState(false);
+
+  // Defer mounting Drei <Html> roots outside Canvas's synchronous initial CommitContext
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      if (portalRef.current) {
+        setMounted(true);
+      }
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [portalRef]);
+
+  if (!mounted) return null;
+
+  return (
+    <>
+      {hotspots.map((hotspot) => {
+        const isSelected = selectedHotspotId === hotspot.id;
+        const badgeColor = CATEGORY_COLORS[hotspot.category];
+
+        return (
+          <Html
+            key={hotspot.id}
+            portal={portalRef as React.RefObject<HTMLElement>}
+            position={[
+              hotspot.position.x,
+              hotspot.position.y,
+              hotspot.position.z,
+            ]}
+            center
+            zIndexRange={[20, 0]}
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectHotspot(hotspot);
+              }}
+              aria-pressed={isSelected}
+              aria-label={`Inspect ${hotspot.title}`}
+              className={`pointer-events-auto group flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer whitespace-nowrap select-none ${
+                isSelected
+                  ? "scale-110 border-white bg-slate-900 text-white ring-4 ring-amber-400/50"
+                  : "border-white/80 bg-white/95 text-slate-900 hover:scale-105 hover:bg-slate-900 hover:text-white"
+              }`}
+            >
+              <span
+                className={`inline-block h-2.5 w-2.5 rounded-full ${badgeColor} ${
+                  isSelected ? "animate-pulse ring-2 ring-white" : ""
+                }`}
+              />
+              <span>{hotspot.badgeText}</span>
+            </button>
+          </Html>
+        );
+      })}
+    </>
+  );
+}
+
 export function ApartmentScene({
   unit,
   hotspots,
@@ -595,6 +667,7 @@ export function ApartmentScene({
   cameraGoal,
   zoomStepRequest,
   isNightMode,
+  hotspotPortalRef,
 }: ApartmentSceneProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
@@ -668,45 +741,12 @@ export function ApartmentScene({
         <ArchitecturalWalls unit={unit} />
 
         {/* Clickable 3D Hotspots */}
-        {hotspots.map((hotspot) => {
-          const isSelected = selectedHotspotId === hotspot.id;
-          const badgeColor = CATEGORY_COLORS[hotspot.category];
-
-          return (
-            <Html
-              key={hotspot.id}
-              position={[
-                hotspot.position.x,
-                hotspot.position.y,
-                hotspot.position.z,
-              ]}
-              center
-              zIndexRange={[20, 0]}
-            >
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectHotspot(hotspot);
-                }}
-                aria-pressed={isSelected}
-                aria-label={`Inspect ${hotspot.title}`}
-                className={`group flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer whitespace-nowrap select-none ${
-                  isSelected
-                    ? "scale-110 border-white bg-slate-900 text-white ring-4 ring-amber-400/50"
-                    : "border-white/80 bg-white/95 text-slate-900 hover:scale-105 hover:bg-slate-900 hover:text-white"
-                }`}
-              >
-                <span
-                  className={`inline-block h-2.5 w-2.5 rounded-full ${badgeColor} ${
-                    isSelected ? "animate-pulse ring-2 ring-white" : ""
-                  }`}
-                />
-                <span>{hotspot.badgeText}</span>
-              </button>
-            </Html>
-          );
-        })}
+        <HotspotLayer
+          hotspots={hotspots}
+          selectedHotspotId={selectedHotspotId}
+          onSelectHotspot={onSelectHotspot}
+          portalRef={hotspotPortalRef}
+        />
       </group>
 
       <OrbitControls
