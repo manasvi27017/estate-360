@@ -1,7 +1,7 @@
 # Estate-360 — Interactive 3D/VR Property Experience Platform
 
 **F3 Project Number:** 45  
-**Project Name:** Estate-360 (`Aurelia Greens Residences` — Sample Interactive Property Experience)
+**Project Name:** Estate-360 (Interactive 3D/VR Property Experience Platform)
 
 > **Live Demo URL:** `[ https://estate-360-eight.vercel.app/ ]`  
 > **Demo Video URL:** `[ https://drive.google.com/file/d/1nJfTbRa6u5utihEFrKqTv08G60JzGHId/view ]`
