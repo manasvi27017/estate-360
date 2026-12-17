@@ -116,8 +116,8 @@ npm install
 Create a `.env.local` file (never commit `.env.local` to Git) using `.env.example` as a reference:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL= https://hvpkiepyaqyhckyuphza.supabase.co 
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY= sb_publishable_oCRdPYras37JGklxNKay1g_1LprV8D1 
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 ```
 
 ### Running Locally
