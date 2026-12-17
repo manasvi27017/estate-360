@@ -3,8 +3,8 @@
 **F3 Project Number:** 45  
 **Project Name:** Estate-360 (`Aurelia Greens Residences` — Sample Interactive Property Experience)
 
-> **Live Demo URL:** `[https://estate-360-eight.vercel.app/]`  
-> **Demo Video URL:** `[Placeholder — Add walkthrough demo video link here]`
+> **Live Demo URL:** `[ https://estate-360-eight.vercel.app/ ]`  
+> **Demo Video URL:** `[ https://drive.google.com/file/d/1nJfTbRa6u5utihEFrKqTv08G60JzGHId/view ]`
 
 ---
 
