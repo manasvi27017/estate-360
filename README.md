@@ -3,8 +3,11 @@
 **F3 Project Number:** 45  
 **Project Name:** Estate-360 (Interactive 3D/VR Property Experience Platform)
 
-> **Live Demo URL:** `[ https://estate-360-eight.vercel.app/ ]`  
-> **Demo Video URL:** `[ https://drive.google.com/file/d/1nJfTbRa6u5utihEFrKqTv08G60JzGHId/view ]`
+## Project Links
+
+**Live Demo:** [Estate-360 Live Website](https://estate-360-eight.vercel.app/)
+
+**3-Minute Demo Video:** [Watch Estate-360 Project Demo](https://drive.google.com/file/d/1nJfTbRa6u5utihEFrKqTv08G60JzGHId/view?usp=drivesdk)
 
 ---
 
